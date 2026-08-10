@@ -1,11 +1,11 @@
-# Lokal testen, ohne Traefik und ohne GitHub:
-#   docker compose -f docker-compose.local.yml up -d --build
+# Lokal testen, ohne Traefik und ohne .env:
+#   docker compose -f compose.local.yaml up -d --build
 # Danach http://localhost:3000
 services:
   survey:
     build: .
-    image: ict-scouts-survey:local
-    container_name: survey-local
+    image: ict-survey:local
+    container_name: ict-survey-local
     restart: unless-stopped
     ports:
       - "${PORT:-3000}:3000"

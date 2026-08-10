@@ -1,0 +1,38 @@
+# Dockge-Stack: /opt/stacks/ict-survey/compose.yaml
+# Fertiges Image von ghcr.io – der "Update"-Knopf in Dockge zieht die neue
+# Version. Gebaut wird per GitHub Action bei jedem Push auf main.
+services:
+  survey:
+    image: ghcr.io/ict-scouts/survey:latest
+    container_name: ict-survey
+    restart: unless-stopped
+    volumes:
+      # Rechte richtet der Container selbst ein, kein chown nötig.
+      - ./data/:/data/
+    env_file: .env
+    environment:
+      # Traefik terminiert TLS – ohne das setzt das Tool keine Secure-Cookies
+      # und baut http:// in die QR-Codes.
+      TRUST_PROXY: "1"
+      PUBLIC_BASE_URL: https://${APP_NAME}.${ROOT_PATH}
+      DATA_DIR: /data
+      PORT: "3000"
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.ict-survey.rule=Host(`${APP_NAME}.${ROOT_PATH}`)
+      - traefik.http.routers.ict-survey.entrypoints=websecure
+      - traefik.http.routers.ict-survey.tls.certresolver=le
+      - traefik.http.services.ict-survey.loadbalancer.server.port=3000
+      - homepage.group=Server
+      - homepage.name=${FRIENDLY_NAME}
+      - homepage.icon=mdi-poll-#c8c8ff
+      - homepage.href=https://${APP_NAME}.${ROOT_PATH}
+      - homepage.description=Feedback & Quiz
+      - kuma.ict-survey.http.name=${FRIENDLY_NAME}
+      - kuma.ict-survey.http.url=https://${APP_NAME}.${ROOT_PATH}
+networks:
+  proxy:
+    name: proxy
+    external: true

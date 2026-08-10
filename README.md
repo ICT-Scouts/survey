@@ -7,55 +7,45 @@ Ergebnisse erscheinen sofort auf dem Beamer.
 Läuft als ein einziger Container. Keine externe Datenbank, kein Build-Schritt,
 keine Fremd-CDNs.
 
-## Deployment hinter Traefik
+## Deployment mit Dockge
 
-`docker-compose.yml` baut direkt aus GitHub – auf dem Server wird kein Checkout
-gebraucht, nur die beiden Dateien.
+Stack `ict-survey` in `/opt/stacks/ict-survey/`.
 
-```bash
-mkdir -p /opt/umfrage && cd /opt/umfrage
-curl -O https://raw.githubusercontent.com/ICT-Scouts/survey/main/docker-compose.yml
-curl -o .env https://raw.githubusercontent.com/ICT-Scouts/survey/main/.env.example
-```
+1. In Dockge einen neuen Stack `ict-survey` anlegen.
+2. Inhalt von [`compose.yaml`](compose.yaml) einfügen.
+3. Im `.env`-Feld die fünf Variablen setzen – siehe [`.env.example`](.env.example):
+   `ROOT_PATH`, `APP_NAME`, `FRIENDLY_NAME`, `ADMIN_PASSWORD`, `SESSION_SECRET`.
+4. Deploy.
 
-Dann `.env` ausfüllen (Domain, Passwort, Secret) und das Datenverzeichnis
-anlegen. Der Container läuft als uid 1000, deshalb einmalig:
-
-```bash
-mkdir -p data && sudo chown -R 1000:1000 data
-```
-
-Starten:
-
-```bash
-docker compose up -d --build
-```
+Kein `chown` nötig: der Container startet kurz als root, richtet
+`/opt/stacks/ict-survey/data` ein und läuft dann als `node`.
 
 Erreichbar unter `https://${APP_NAME}.${ROOT_PATH}`, Admin unter `/admin`.
 Beim ersten Start werden zwei Beispielumfragen importiert: **Tagesfeedback**
 (die acht Feedbackfragen) und **Mini-Quiz: ICT & Technik**.
 
-Voraussetzungen: das externe Netzwerk `proxy` existiert und Traefik nutzt den
-Certresolver `le` mit Entrypoint `websecure` – wie bei den anderen Diensten.
-WebSockets brauchen keine Extra-Labels, Traefik reicht das Upgrade durch.
+Voraussetzungen: DNS-Record auf den Server, externes Netzwerk `proxy`, Traefik
+mit Entrypoint `websecure` und Certresolver `le` – wie bei den anderen
+Diensten. WebSockets brauchen keine Extra-Labels, Traefik reicht das Upgrade
+durch.
 
 ### Aktualisieren
 
-```bash
-docker compose build --pull --no-cache && docker compose up -d
-```
+Bei jedem Push auf `main` baut eine GitHub Action das Image und legt es unter
+`ghcr.io/ict-scouts/survey:latest` ab. Auf dem Server genügt danach der
+**Update**-Knopf in Dockge (`docker compose pull` + `up -d`). Die Daten in
+`./data` bleiben unangetastet.
 
-Holt den aktuellen Stand von `main` und startet neu. Die Daten in `./data`
-bleiben unangetastet. Für echtes Auto-Deploy: Image per GitHub Action nach
-`ghcr.io` bauen und Watchtower darauf zeigen lassen – dann entfällt der
-Build-Schritt auf dem Server.
+Alternative ohne Registry: [`compose.build.yaml`](compose.build.yaml) baut
+direkt aus GitHub. Dann rebuildet Dockges Update-Knopf allerdings nicht, das
+geht nur über Dockges Terminal mit `docker compose -f compose.build.yaml up -d --build`.
 
 ## Lokal testen
 
 Ohne Traefik, mit Portfreigabe auf 3000:
 
 ```bash
-docker compose -f docker-compose.local.yml up -d --build
+docker compose -f compose.local.yaml up -d --build
 ```
 
 Ohne Docker:

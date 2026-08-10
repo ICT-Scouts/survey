@@ -1,0 +1,39 @@
+# Alternative zu compose.yaml: baut auf dem Server statt ein Image zu ziehen.
+# Nützlich, wenn ghcr.io nicht erreichbar ist oder ein Branch getestet wird.
+#
+#   docker compose -f compose.build.yaml up -d --build
+#
+# Achtung in Dockge: der "Update"-Knopf ruft nur pull + up auf, baut also
+# nicht neu. Neu bauen geht über das Terminal in Dockge mit dem Befehl oben.
+services:
+  survey:
+    build:
+      context: https://github.com/ICT-Scouts/survey.git#main
+    image: ict-survey:local
+    container_name: ict-survey
+    restart: unless-stopped
+    volumes:
+      - ./data/:/data/
+    env_file: .env
+    environment:
+      TRUST_PROXY: "1"
+      PUBLIC_BASE_URL: https://${APP_NAME}.${ROOT_PATH}
+      DATA_DIR: /data
+      PORT: "3000"
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.ict-survey.rule=Host(`${APP_NAME}.${ROOT_PATH}`)
+      - traefik.http.routers.ict-survey.entrypoints=websecure
+      - traefik.http.routers.ict-survey.tls.certresolver=le
+      - traefik.http.services.ict-survey.loadbalancer.server.port=3000
+      - homepage.group=Server
+      - homepage.name=${FRIENDLY_NAME}
+      - homepage.icon=mdi-poll-#c8c8ff
+      - homepage.href=https://${APP_NAME}.${ROOT_PATH}
+      - homepage.description=Feedback & Quiz
+networks:
+  proxy:
+    name: proxy
+    external: true
