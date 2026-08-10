@@ -7,21 +7,58 @@ Ergebnisse erscheinen sofort auf dem Beamer.
 Läuft als ein einziger Container. Keine externe Datenbank, kein Build-Schritt,
 keine Fremd-CDNs.
 
-## Schnellstart
+## Deployment hinter Traefik
+
+`docker-compose.yml` baut direkt aus GitHub – auf dem Server wird kein Checkout
+gebraucht, nur die beiden Dateien.
+
+```bash
+mkdir -p /opt/umfrage && cd /opt/umfrage
+curl -O https://raw.githubusercontent.com/ICT-Scouts/survey/main/docker-compose.yml
+curl -o .env https://raw.githubusercontent.com/ICT-Scouts/survey/main/.env.example
+```
+
+Dann `.env` ausfüllen (Domain, Passwort, Secret) und das Datenverzeichnis
+anlegen. Der Container läuft als uid 1000, deshalb einmalig:
+
+```bash
+mkdir -p data && sudo chown -R 1000:1000 data
+```
+
+Starten:
 
 ```bash
 docker compose up -d --build
 ```
 
-Danach:
-
-- Teilnehmende: <http://localhost:3000>
-- Admin: <http://localhost:3000/admin> (Passwort aus `ADMIN_PASSWORD`, Standard `ictscouts`)
-
+Erreichbar unter `https://${APP_NAME}.${ROOT_PATH}`, Admin unter `/admin`.
 Beim ersten Start werden zwei Beispielumfragen importiert: **Tagesfeedback**
 (die acht Feedbackfragen) und **Mini-Quiz: ICT & Technik**.
 
-Lokal ohne Docker:
+Voraussetzungen: das externe Netzwerk `proxy` existiert und Traefik nutzt den
+Certresolver `le` mit Entrypoint `websecure` – wie bei den anderen Diensten.
+WebSockets brauchen keine Extra-Labels, Traefik reicht das Upgrade durch.
+
+### Aktualisieren
+
+```bash
+docker compose build --pull --no-cache && docker compose up -d
+```
+
+Holt den aktuellen Stand von `main` und startet neu. Die Daten in `./data`
+bleiben unangetastet. Für echtes Auto-Deploy: Image per GitHub Action nach
+`ghcr.io` bauen und Watchtower darauf zeigen lassen – dann entfällt der
+Build-Schritt auf dem Server.
+
+## Lokal testen
+
+Ohne Traefik, mit Portfreigabe auf 3000:
+
+```bash
+docker compose -f docker-compose.local.yml up -d --build
+```
+
+Ohne Docker:
 
 ```bash
 npm install
@@ -36,15 +73,18 @@ Alles über Umgebungsvariablen, siehe `.env.example`:
 
 | Variable | Bedeutung |
 | --- | --- |
+| `APP_NAME`, `ROOT_PATH` | Ergeben die Domain `${APP_NAME}.${ROOT_PATH}` für Traefik, Homepage und Kuma |
+| `FRIENDLY_NAME` | Anzeigename in Homepage und Uptime Kuma |
 | `ADMIN_PASSWORD` | Gemeinsames Passwort für den Admin-Bereich |
 | `SESSION_SECRET` | Signiert die Cookies. `openssl rand -hex 32` |
-| `PUBLIC_BASE_URL` | Basis-URL in QR-Codes, z.B. `https://feedback.example.ch`. Leer = aus dem Request ableiten |
-| `TRUST_PROXY` | `1` hinter nginx/Traefik/Caddy, damit Secure-Cookies und Protokoll stimmen |
-| `PORT` | Port (Standard 3000) |
+| `PUBLIC_BASE_URL` | Basis-URL in QR-Codes. Leer = aus dem Request ableiten |
+| `TRUST_PROXY` | `1` hinter Traefik, damit Secure-Cookies und `https://` in den QR-Codes stimmen |
+| `PORT` | Port im Container (Standard 3000) |
 | `DATA_DIR` | Ablage der SQLite-Datei (Container: `/data`) |
 
-**Vor dem produktiven Einsatz `ADMIN_PASSWORD` und `SESSION_SECRET` setzen.**
-Ohne die beiden startet das Tool zwar, warnt aber im Log.
+**`ADMIN_PASSWORD` und `SESSION_SECRET` vor dem Livegang setzen.** Ohne die
+beiden startet das Tool zwar, nutzt aber Standardwerte und warnt im Log. Die
+Seite ist öffentlich erreichbar – das Admin-Passwort ist die einzige Hürde.
 
 ## Ablauf einer Session
 

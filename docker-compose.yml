@@ -1,23 +1,40 @@
 services:
-  umfragentool:
-    build: .
-    image: umfragentool:latest
-    container_name: umfragentool
+  survey:
+    # Baut direkt aus GitHub – kein lokaler Checkout nötig.
+    # "docker compose build --pull" holt jedes Mal den aktuellen Stand von main.
+    build:
+      context: https://github.com/ICT-Scouts/survey.git#main
+    image: ict-scouts-survey:latest
+    container_name: ${APP_NAME}
     restart: unless-stopped
-    ports:
-      - "${PORT:-3000}:3000"
-    environment:
-      # Shared admin password. Change this before you go live.
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ictscouts}
-      # Used to sign session cookies. Generate with: openssl rand -hex 32
-      SESSION_SECRET: ${SESSION_SECRET:-change-me-please}
-      # Public base URL that the QR codes point to, e.g. https://feedback.example.ch
-      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
-      # Set to 1 when running behind a reverse proxy that terminates TLS.
-      TRUST_PROXY: ${TRUST_PROXY:-0}
-      DATA_DIR: /data
     volumes:
-      - umfragentool-data:/data
-
-volumes:
-  umfragentool-data:
+      # Der Container läuft als uid 1000, deshalb einmalig vorbereiten:
+      #   mkdir -p data && sudo chown -R 1000:1000 data
+      - ./data/:/data/
+    env_file: .env
+    environment:
+      # Traefik terminiert TLS – ohne das setzt das Tool keine Secure-Cookies
+      # und baut http:// in die QR-Codes.
+      TRUST_PROXY: "1"
+      PUBLIC_BASE_URL: https://${APP_NAME}.${ROOT_PATH}
+      DATA_DIR: /data
+      PORT: "3000"
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.survey.rule=Host(`${APP_NAME}.${ROOT_PATH}`)
+      - traefik.http.routers.survey.entrypoints=websecure
+      - traefik.http.routers.survey.tls.certresolver=le
+      - traefik.http.services.survey.loadbalancer.server.port=3000
+      - homepage.group=Server
+      - homepage.name=${FRIENDLY_NAME}
+      - homepage.icon=mdi-poll-#c8c8ff
+      - homepage.href=https://${APP_NAME}.${ROOT_PATH}
+      - homepage.description=Feedback & Quiz
+      - kuma.survey.http.name=${FRIENDLY_NAME}
+      - kuma.survey.http.url=https://${APP_NAME}.${ROOT_PATH}
+networks:
+  proxy:
+    name: proxy
+    external: true
