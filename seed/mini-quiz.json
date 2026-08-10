@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "title": "Mini-Quiz: ICT & Technik",
+  "description": "Drei Fragen zum Aufwärmen. Die Auflösung kommt, sobald alle geantwortet haben.",
+  "settings": {
+    "showResultsToParticipants": true,
+    "autoReveal": true,
+    "defaultMode": "presenter",
+    "allowChangeAnswer": false
+  },
+  "questions": [
+    {
+      "id": "binaer",
+      "type": "quiz",
+      "title": "Wie viel ist 1011 im Binärsystem als Dezimalzahl?",
+      "quiz": {
+        "multiple": false,
+        "points": 1000,
+        "speedBonus": true,
+        "timeLimit": 30,
+        "options": [
+          { "id": "a", "label": "9" },
+          { "id": "b", "label": "11", "correct": true },
+          { "id": "c", "label": "13" },
+          { "id": "d", "label": "1011" }
+        ]
+      }
+    },
+    {
+      "id": "html",
+      "type": "quiz",
+      "title": "Wofür steht HTML?",
+      "quiz": {
+        "multiple": false,
+        "points": 1000,
+        "speedBonus": true,
+        "timeLimit": 30,
+        "options": [
+          { "id": "a", "label": "HyperText Markup Language", "correct": true },
+          { "id": "b", "label": "High Tech Machine Learning" },
+          { "id": "c", "label": "Home Tool Markup Language" },
+          { "id": "d", "label": "Hyperlink Transfer Mode" }
+        ]
+      }
+    },
+    {
+      "id": "inputgeraete",
+      "type": "quiz",
+      "title": "Welche davon sind Eingabegeräte? (mehrere möglich)",
+      "quiz": {
+        "multiple": true,
+        "points": 1000,
+        "speedBonus": false,
+        "timeLimit": 45,
+        "options": [
+          { "id": "a", "label": "Tastatur", "correct": true },
+          { "id": "b", "label": "Beamer" },
+          { "id": "c", "label": "Mikrofon", "correct": true },
+          { "id": "d", "label": "Drucker" }
+        ]
+      }
+    },
+    {
+      "id": "spass",
+      "type": "scale",
+      "title": "Wie hat dir das Quiz gefallen?",
+      "scale": { "min": 1, "max": 5, "style": "stars", "minLabel": "naja", "maxLabel": "super" }
+    }
+  ]
+}

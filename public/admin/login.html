@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin-Login · Umfragentool</title>
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+    <meta name="theme-color" content="#1b1a27" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <div id="header"></div>
+    <main class="wrap narrow">
+      <div class="card stack">
+        <h1>Admin-Login</h1>
+        <p class="muted">Gemeinsames Passwort für den Feedback-Bereich.</p>
+        <form id="form" class="stack">
+          <div>
+            <label class="field" for="password">Passwort</label>
+            <input id="password" type="password" autocomplete="current-password" required />
+          </div>
+          <button class="btn primary block big" type="submit">Anmelden</button>
+        </form>
+        <p id="error" class="notice error hidden"></p>
+      </div>
+    </main>
+
+    <script type="module" src="/js/admin-login.js"></script>
+  </body>
+</html>

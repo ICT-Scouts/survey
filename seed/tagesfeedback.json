@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "title": "Tagesfeedback",
+  "description": "Kurzes Feedback am Ende des Tages – dauert keine zwei Minuten.",
+  "settings": {
+    "showResultsToParticipants": true,
+    "autoReveal": true,
+    "defaultMode": "self",
+    "allowChangeAnswer": false
+  },
+  "questions": [
+    {
+      "id": "ort",
+      "type": "text",
+      "title": "Woher kommst du?",
+      "help": "Nur der Ort oder die Schule – wir speichern keinen Namen.",
+      "labelKey": "ort",
+      "text": { "multiline": false, "maxLength": 60, "placeholder": "z.B. St. Gallen" }
+    },
+    {
+      "id": "tag",
+      "type": "scale",
+      "title": "Wie war dein Tag heute?",
+      "scale": { "min": 1, "max": 5, "style": "smiley", "minLabel": "gar nicht gut", "maxLabel": "super" },
+      "required": true
+    },
+    {
+      "id": "workshops",
+      "type": "wordcloud",
+      "title": "Welche Workshops hattest du heute?",
+      "help": "Ein bis drei Stichworte genügen.",
+      "wordcloud": { "maxWords": 3, "maxLength": 40, "placeholder": "z.B. Robotik" }
+    },
+    {
+      "id": "gefallen",
+      "type": "text",
+      "title": "Was hat dir heute besonders gefallen?",
+      "text": { "multiline": true, "maxLength": 500, "placeholder": "Schreib einfach drauflos …" }
+    },
+    {
+      "id": "niveau",
+      "type": "scale",
+      "title": "War es heute generell zu schwer, zu einfach oder genau richtig?",
+      "scale": { "min": 1, "max": 5, "style": "number", "minLabel": "zu schwer", "maxLabel": "zu einfach" },
+      "required": true
+    },
+    {
+      "id": "gelernt",
+      "type": "wordcloud",
+      "title": "Hast du heute etwas Neues gelernt, das du vorher nicht konntest? Was war das?",
+      "wordcloud": { "maxWords": 3, "maxLength": 60, "placeholder": "z.B. löten" }
+    },
+    {
+      "id": "coaches",
+      "type": "scale",
+      "title": "Wie fandest du die Betreuung durch unsere Coaches heute?",
+      "scale": { "min": 1, "max": 5, "style": "stars", "minLabel": "geht besser", "maxLabel": "top" },
+      "required": true
+    },
+    {
+      "id": "morgen",
+      "type": "text",
+      "title": "Gibt es etwas, was du morgen anders machen würdest oder neu ausprobieren möchtest?",
+      "text": { "multiline": true, "maxLength": 500, "placeholder": "Deine Idee für morgen" }
+    },
+    {
+      "id": "empfehlung",
+      "type": "choice",
+      "title": "Würdest du einem Freund oder einer Freundin empfehlen, hierher zu kommen?",
+      "required": true,
+      "choice": {
+        "multiple": false,
+        "options": [
+          { "id": "ja", "label": "Ja", "emoji": "😀" },
+          { "id": "vielleicht", "label": "Vielleicht", "emoji": "🤔" },
+          { "id": "nein", "label": "Nein", "emoji": "🙁" }
+        ]
+      }
+    }
+  ]
+}

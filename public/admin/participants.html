@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Teilnehmende · Umfragentool</title>
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+    <meta name="theme-color" content="#1b1a27" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <div id="header"></div>
+    <main class="wrap">
+      <div class="page-head">
+        <div>
+          <h1>Teilnehmende</h1>
+          <p class="sub">
+            Anonyme Geräte, erkannt über ein Cookie. Labels stammen aus Fragen mit Label-Schlüssel.
+          </p>
+        </div>
+      </div>
+
+      <div id="stats" class="card" style="margin-bottom: 24px"></div>
+      <div id="labels" class="stack" style="margin-bottom: 24px"></div>
+
+      <div class="row" style="margin-bottom: 12px">
+        <input id="search" type="search" placeholder="Suchen nach Alias oder Label …" style="max-width: 320px" />
+        <span id="count" class="muted"></span>
+      </div>
+
+      <div class="card flat" style="padding: 0; overflow-x: auto">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Alias</th>
+              <th>Labels</th>
+              <th>Durchläufe</th>
+              <th>Antworten</th>
+              <th>Zuletzt gesehen</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <dialog id="detail" style="border: 0; border-radius: 18px; padding: 0; max-width: 560px; width: 92vw">
+        <div class="card flat" id="detail-body"></div>
+      </dialog>
+    </main>
+
+    <script type="module" src="/js/admin-participants.js"></script>
+  </body>
+</html>

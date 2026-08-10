@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Auswertung · Umfragentool</title>
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+    <meta name="theme-color" content="#1b1a27" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <div id="header"></div>
+    <main class="wrap">
+      <div class="page-head">
+        <div>
+          <h1 id="title">Auswertung</h1>
+          <p class="sub" id="subtitle"></p>
+        </div>
+        <div class="spacer"></div>
+        <div class="row no-print">
+          <a id="control" class="btn ghost small">Steuerung</a>
+          <a id="csv" class="btn ghost small">CSV</a>
+          <a id="json" class="btn ghost small">JSON</a>
+          <button id="print" class="btn primary small">Drucken / PDF</button>
+        </div>
+      </div>
+
+      <div id="stats" class="card" style="margin-bottom: 24px"></div>
+      <div id="labels" class="stack" style="margin-bottom: 24px"></div>
+      <div id="results" class="stack"></div>
+    </main>
+
+    <script type="module" src="/js/admin-summary.js"></script>
+  </body>
+</html>

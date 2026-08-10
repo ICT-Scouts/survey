@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Steuerung · Umfragentool</title>
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+    <meta name="theme-color" content="#1b1a27" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <div id="header"></div>
+    <main class="wrap wide">
+      <div class="page-head">
+        <div>
+          <h1 id="title">Durchlauf</h1>
+          <p class="sub" id="subtitle"></p>
+        </div>
+        <div class="spacer"></div>
+        <div class="row">
+          <span id="status" class="badge">verbinde …</span>
+          <a id="live-link" class="btn ghost small" target="_blank" rel="noopener">Beamer-Ansicht</a>
+          <a id="poster-link" class="btn ghost small" target="_blank" rel="noopener">QR-Plakat</a>
+          <a id="summary-link" class="btn ghost small">Auswertung</a>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns: minmax(280px, 360px) 1fr; align-items: start">
+        <div class="stack">
+          <div class="card center stack">
+            <p class="muted" style="margin: 0">Beitreten unter</p>
+            <p id="join-url" class="mono" style="margin: 0; word-break: break-all"></p>
+            <div id="qr" class="qr-box" style="margin: 0 auto"></div>
+            <div class="joincode" id="code"></div>
+            <button id="copy-link" class="btn ghost small">Link kopieren</button>
+          </div>
+
+          <div class="card stack">
+            <h3 style="margin: 0">Steuerung</h3>
+            <div id="mode-row" class="row"></div>
+            <div id="current" class="notice info"></div>
+            <div class="row">
+              <button id="prev" class="btn ghost">← Zurück</button>
+              <button id="reveal" class="btn">Auflösen</button>
+              <button id="next" class="btn primary">Weiter →</button>
+            </div>
+            <div id="jump" class="row"></div>
+            <hr style="border: 0; border-top: 1px solid var(--grey-line); width: 100%" />
+            <div class="row">
+              <button id="close" class="btn ghost small">Abschliessen</button>
+              <button id="reset" class="btn danger small">Antworten zurücksetzen</button>
+            </div>
+            <div class="row">
+              <a id="csv" class="btn ghost small">CSV</a>
+              <a id="json" class="btn ghost small">JSON</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="results" class="stack"></div>
+      </div>
+    </main>
+    <script type="module" src="/js/admin-present.js"></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "umfragentool",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kahoot/Mentimeter-style live survey and quiz tool in ICT Scouts styling",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}

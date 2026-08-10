@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Live-Ergebnisse · ICT Scouts</title>
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+    <meta name="theme-color" content="#1b1a27" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body class="stage">
+    <div id="header"></div>
+    <main class="wrap wide">
+      <div class="row between" style="margin-bottom: 20px">
+        <div>
+          <h1 id="title" style="margin-bottom: 4px">Live-Ergebnisse</h1>
+          <p id="subtitle" class="muted" style="margin: 0"></p>
+        </div>
+        <div class="row">
+          <span id="status" class="badge">verbinde …</span>
+          <button id="toggle-all" class="btn ghost small no-print">Alle Fragen</button>
+          <button id="fullscreen" class="btn ghost small no-print">Vollbild</button>
+        </div>
+      </div>
+      <div id="view" class="stack">
+        <div class="card center"><p class="muted">Lädt …</p></div>
+      </div>
+    </main>
+    <script type="module" src="/js/live.js"></script>
+  </body>
+</html>

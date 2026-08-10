@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Umfrage bearbeiten · Umfragentool</title>
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+    <meta name="theme-color" content="#1b1a27" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <div id="header"></div>
+    <main class="wrap">
+      <div class="page-head">
+        <div>
+          <h1 id="title">Umfrage bearbeiten</h1>
+          <p class="sub" id="meta"></p>
+        </div>
+        <div class="spacer"></div>
+        <div class="row">
+          <button id="tab-form" class="btn ghost small">Formular</button>
+          <button id="tab-json" class="btn ghost small">JSON</button>
+          <a id="export" class="btn ghost small" href="#">Export</a>
+          <button id="save" class="btn primary">Speichern</button>
+        </div>
+      </div>
+
+      <p id="error" class="notice error hidden" style="margin-bottom: 16px"></p>
+
+      <section id="form-view" class="stack"></section>
+
+      <section id="json-view" class="stack hidden">
+        <div class="card stack">
+          <div class="row between">
+            <h3 style="margin: 0">Definition als JSON</h3>
+            <div class="row">
+              <button id="json-apply" class="btn ghost small">Ins Formular übernehmen</button>
+              <button id="json-copy" class="btn ghost small">Kopieren</button>
+            </div>
+          </div>
+          <textarea id="json" spellcheck="false" style="min-height: 60vh; font-family: ui-monospace, Menlo, monospace; font-size: 13px"></textarea>
+          <p class="hint">Beim Speichern wird der Inhalt dieses Feldes verwendet, wenn der JSON-Tab aktiv ist.</p>
+        </div>
+      </section>
+
+      <section id="runs" class="stack" style="margin-top: 36px"></section>
+    </main>
+    <script type="module" src="/js/admin-editor.js"></script>
+  </body>
+</html>

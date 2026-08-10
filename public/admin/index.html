@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Umfragen · Umfragentool</title>
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+    <meta name="theme-color" content="#1b1a27" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <div id="header"></div>
+    <main class="wrap">
+      <div class="page-head">
+        <div>
+          <h1>Umfragen</h1>
+          <p class="sub">Vorlagen verwalten, Durchläufe starten, Ergebnisse ansehen.</p>
+        </div>
+        <div class="spacer"></div>
+        <div class="row">
+          <button id="import" class="btn ghost">JSON importieren</button>
+          <button id="create" class="btn primary">Neue Umfrage</button>
+        </div>
+      </div>
+
+      <section id="active" class="stack" style="margin-bottom: 36px"></section>
+
+      <h2>Vorlagen</h2>
+      <div id="surveys" class="grid"></div>
+
+      <h2 style="margin-top: 40px">Alle Durchläufe</h2>
+      <div class="card flat" style="padding: 0; overflow-x: auto">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Titel</th>
+              <th>Umfrage</th>
+              <th>Code</th>
+              <th>Status</th>
+              <th>TN</th>
+              <th>Antworten</th>
+              <th>Datum</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="runs"></tbody>
+        </table>
+      </div>
+
+      <input id="file" type="file" accept="application/json,.json" class="hidden" />
+    </main>
+    <script type="module" src="/js/admin-home.js"></script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+services:
+  umfragentool:
+    build: .
+    image: umfragentool:latest
+    container_name: umfragentool
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      # Shared admin password. Change this before you go live.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ictscouts}
+      # Used to sign session cookies. Generate with: openssl rand -hex 32
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-please}
+      # Public base URL that the QR codes point to, e.g. https://feedback.example.ch
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      # Set to 1 when running behind a reverse proxy that terminates TLS.
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      DATA_DIR: /data
+    volumes:
+      - umfragentool-data:/data
+
+volumes:
+  umfragentool-data:

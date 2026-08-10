@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QR-Plakat · Umfragentool</title>
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="/css/app.css" />
+    <style>
+      .poster {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        text-align: center;
+        padding: 40px 20px;
+      }
+      .poster .qr-box { width: min(58vh, 460px); }
+      .poster .joincode { font-size: clamp(3rem, 12vw, 7rem); }
+      .poster img.logo { height: 72px; }
+      @media print {
+        @page { margin: 12mm; }
+        .poster { min-height: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="poster">
+      <img class="logo" src="/assets/logo-dark.svg" alt="ICT Scouts" />
+      <h1 id="title" style="margin: 0">Feedback</h1>
+      <p id="subtitle" class="muted" style="margin: 0"></p>
+      <div id="qr" class="qr-box"></div>
+      <div>
+        <p class="muted" style="margin: 0">Code</p>
+        <div class="joincode" id="code"></div>
+      </div>
+      <p id="url" class="mono muted" style="margin: 0"></p>
+      <button id="print" class="btn ghost no-print">Drucken</button>
+    </div>
+
+    <script type="module" src="/js/admin-poster.js"></script>
+  </body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Umfragentool · ICT Scouts</title>
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="mask-icon" href="/assets/safari-pinned-tab.svg" color="#1b1a27" />
+    <meta name="theme-color" content="#1b1a27" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <div id="header"></div>
+    <main class="wrap narrow">
+      <div class="card stack center">
+        <h1>Mitmachen</h1>
+        <p class="muted">Scanne den QR-Code oder gib den Code vom Bildschirm ein.</p>
+        <form id="join-form" class="stack">
+          <label class="field sr-only" for="code">Code</label>
+          <input
+            id="code"
+            class="code-input"
+            type="text"
+            inputmode="latin"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            maxlength="8"
+            placeholder="ABC123"
+            required
+          />
+          <button class="btn primary big block" type="submit">Los geht's</button>
+        </form>
+        <p id="error" class="notice error hidden"></p>
+      </div>
+
+      <p class="center muted" style="margin-top: 32px">
+        <a href="/admin">Admin-Bereich</a>
+      </p>
+    </main>
+
+    <script type="module" src="/js/join.js"></script>
+  </body>
+</html>
