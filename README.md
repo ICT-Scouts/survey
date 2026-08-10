@@ -169,19 +169,68 @@ betroffenen Pfad.
 Die Beispieldateien liegen unter `seed/` und werden nur beim allerersten Start
 importiert (wenn noch keine Umfrage existiert).
 
-## Daten
+## Daten, Backup und Umzug
 
-Alles liegt in einer SQLite-Datei im Volume `umfragentool-data` (`/data/umfragentool.db`).
+Alles steckt in einer SQLite-Datei: `/opt/stacks/ict-survey/data/umfragentool.db`.
 
-Backup:
+Gespeichert werden Umfragen, Durchläufe, Antworten, ein zufälliges Alias und
+die Labels pro Gerät. Keine Namen, keine E-Mail-Adressen, keine IP-Adressen.
+
+### Backup
+
+**Die `.db` allein zu kopieren reicht nicht.** Die Datenbank läuft im
+WAL-Modus, die zuletzt geschriebenen Antworten liegen in der Datei
+`umfragentool.db-wal` daneben. Wer nur die `.db` kopiert, bekommt schlimmstenfalls
+eine leere Datenbank.
+
+Konsistenter Snapshot im laufenden Betrieb:
 
 ```bash
-docker compose exec umfragentool node -e "new (require('node:sqlite').DatabaseSync)('/data/umfragentool.db').exec(\"VACUUM INTO '/data/backup.db'\")"
-docker compose cp umfragentool:/data/backup.db ./backup.db
+docker compose exec survey npm run --silent backup -- /data/backup.db
 ```
 
-Gespeichert werden: Umfragen, Durchläufe, Antworten, ein zufälliges Alias und
-die Labels pro Gerät. Keine Namen, keine E-Mail-Adressen, keine IP-Adressen.
+Die Datei liegt danach dank Bind-Mount direkt unter
+`/opt/stacks/ict-survey/data/backup.db`. Ohne Argument schreibt der Befehl
+`backup-<zeitstempel>.db` ins Datenverzeichnis. Ausgegeben werden Grösse und
+Zeilenzahlen, damit man sieht, dass etwas drin ist.
+
+Alternative ohne Skript: Stack stoppen und alle drei Dateien mitnehmen
+(`umfragentool.db`, `-wal`, `-shm`).
+
+### Umzug auf eine andere Instanz
+
+Es gibt keinen Import für Ergebnisse – nur für Umfragen (siehe unten). Für
+alles andere zieht die Datenbankdatei um:
+
+```bash
+docker compose exec survey npm run --silent backup -- /data/backup.db
+```
+
+Dann `data/backup.db` auf den neuen Server kopieren, dort als
+`data/umfragentool.db` ablegen und den Stack starten. Mit umgezogen sind
+Umfragen, Durchläufe, Antworten, Geräte und Labels; auch die alten
+Beitrittscodes funktionieren weiter.
+
+Zwei Dinge dazu:
+
+- Der Seed greift nur, wenn noch keine Umfrage existiert. Eine mitgebrachte
+  Datenbank wird also nicht mit den Beispielen überschrieben.
+- Teilnehmende werden über ein Cookie mit dem rohen Token erkannt, nicht über
+  eine Signatur. Ein neues `SESSION_SECRET` wirft also niemanden aus der
+  Wiedererkennung – nur Admin-Sitzungen müssen sich neu anmelden. Bei einem
+  Domainwechsel greifen die Cookies dagegen nicht mehr, dann zählen bekannte
+  Geräte wieder als neu.
+
+### Was Export und Import können
+
+| Gegenstand | Export | Import |
+| --- | --- | --- |
+| Umfrage-Definition | JSON, pro Umfrage | ja, `JSON importieren` im Admin |
+| Ergebnisse eines Durchlaufs | JSON und CSV | nein |
+| Teilnehmende und Labels | nur eingebettet in den Durchlauf-Export | nein |
+
+Umfragen lassen sich also verlustfrei zwischen Instanzen bewegen, Ergebnisse
+nicht. Die Exporte sind zum Auswerten in Excel gedacht, nicht zum Wiedereinlesen.
 
 ## Später: Google OAuth
 
