@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { db, now } from './db.js';
 import { requireAdmin } from './auth.js';
 import { normalizeDefinition, newId } from './validate.js';
-import { router as adminRouter, joinUrl } from './adminRoutes.js';
+import { router as adminRouter } from './adminRoutes.js';
 import { router as publicRouter } from './publicRoutes.js';
 import { attachRealtime } from './realtime.js';
 
@@ -153,4 +153,4 @@ function shutdown() {
 
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, shutdown);
 
-export { app, joinUrl };
+export { app };

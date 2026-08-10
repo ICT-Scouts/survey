@@ -1,8 +1,9 @@
 import { $, el, clear, api, toast, formatDateTime } from './common.js';
-import { adminHeader, statusBadge } from './admin-common.js';
+import { adminHeader, statusBadge, backLink } from './admin-common.js';
 import { renderQuestionResult, renderLeaderboard } from './results.js';
 
 adminHeader('Umfragen');
+backLink();
 
 const runId = location.pathname.split('/')[3];
 $('#control').href = `/admin/runs/${runId}`;

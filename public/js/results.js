@@ -2,7 +2,9 @@
 
 import { el, percent } from './common.js';
 
-const CLOUD_COLORS = ['#9747f9', '#1b1a27', '#42d26a', '#2966cc', '#e9484b', '#ffbd5d', '#26b6cf'];
+// Farben kommen aus dem CSS (.wc-0 … .wc-6), damit die dunkle Beamer-Ansicht
+// eigene Werte setzen kann – sonst verschwinden Wörter im Hintergrund.
+const CLOUD_SLOTS = 7;
 const SMILEYS = ['😖', '🙁', '😐', '🙂', '😄'];
 
 function smileyFor(value, min, max) {
@@ -30,7 +32,7 @@ function barRow(label, count, total, { correct = null, muted = false } = {}) {
   );
 }
 
-export function renderWordcloud(words, { max = 60 } = {}) {
+export function renderWordcloud(words, { max = 60, scale = 1 } = {}) {
   if (!words?.length) return el('p', { class: 'empty' }, 'Noch keine Antworten.');
   const top = words.slice(0, max);
   const peak = top[0].count;
@@ -41,14 +43,12 @@ export function renderWordcloud(words, { max = 60 } = {}) {
     { class: 'wordcloud' },
     top.map((entry, index) => {
       const weight = (entry.count - low) / span;
-      const size = 1 + weight * 2.2;
+      const size = (1 + weight * 2.2) * scale;
       return el(
         'span',
         {
-          style: {
-            fontSize: `${size.toFixed(2)}rem`,
-            color: CLOUD_COLORS[index % CLOUD_COLORS.length],
-          },
+          class: `wc-${index % CLOUD_SLOTS}`,
+          style: { fontSize: `${size.toFixed(2)}rem` },
           title: `${entry.count}×`,
         },
         entry.word,
@@ -124,13 +124,18 @@ function renderText(question, { showAlias = false, limit = 200 } = {}) {
   );
 }
 
-/** One result block: heading, response count, and the type-specific body. */
+/**
+ * One result block: heading, response count, and the type-specific body.
+ * `stage: true` drops the card chrome and scales everything up for the beamer.
+ */
 export function renderQuestionResult(question, options = {}) {
+  const { stage = false } = options;
+
   const body = (() => {
     if (question.revealed === false) {
       return el(
         'div',
-        { class: 'notice info center' },
+        { class: `notice info center${stage ? ' stage-locked' : ''}` },
         `🔒 Auflösung folgt – ${question.responseCount} Antwort${question.responseCount === 1 ? '' : 'en'} bisher`
       );
     }
@@ -141,13 +146,23 @@ export function renderQuestionResult(question, options = {}) {
       case 'quiz':
         return renderChoice(question);
       case 'wordcloud':
-        return renderWordcloud(question.words);
+        return renderWordcloud(question.words, stage ? { scale: 1.9, max: 40 } : {});
       case 'text':
         return renderText(question, options);
       default:
         return el('p', { class: 'muted' }, 'Unbekannter Fragetyp.');
     }
   })();
+
+  if (stage) {
+    return el(
+      'section',
+      { class: 'result-block stage-block' },
+      el('h2', { class: 'stage-question' }, question.title),
+      question.help ? el('p', { class: 'stage-help' }, question.help) : null,
+      el('div', { class: 'stage-body' }, body)
+    );
+  }
 
   return el(
     'section',

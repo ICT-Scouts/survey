@@ -2,6 +2,7 @@ import { $, api, toast } from './common.js';
 
 const runId = location.pathname.split('/')[3];
 
+$('#back-run').href = `/admin/runs/${runId}`;
 $('#print').addEventListener('click', () => window.print());
 
 try {

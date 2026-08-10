@@ -5,6 +5,7 @@ import { requireAdmin, loginWithSharedPassword, logoutAdmin, readAdminSession } 
 import { normalizeDefinition, ValidationError, newId, newCode } from './validate.js';
 import { aggregateRun, participantsOverview, runToCsv } from './aggregate.js';
 import { broadcastRun } from './realtime.js';
+import { joinUrl } from './urls.js';
 
 export const router = express.Router();
 
@@ -357,16 +358,6 @@ router.get('/runs/:id/export.csv', (req, res) => {
 });
 
 /* ---------------------------------------------------------------------- QR */
-
-export function joinUrl(req, code) {
-  const configured = process.env.PUBLIC_BASE_URL?.trim().replace(/\/+$/, '');
-  if (configured) return `${configured}/j/${code}`;
-  const proto =
-    process.env.TRUST_PROXY === '1' && req.headers['x-forwarded-proto']
-      ? String(req.headers['x-forwarded-proto']).split(',')[0].trim()
-      : req.protocol;
-  return `${proto}://${req.get('host')}/j/${code}`;
-}
 
 router.get('/runs/:id/qr.svg', async (req, res, next) => {
   const run = loadRun(req, res);

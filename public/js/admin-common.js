@@ -22,6 +22,16 @@ export function adminHeader(active) {
   });
 }
 
+/**
+ * Zurück-Link auf Unterseiten. Ersetzt das Element mit id="back",
+ * damit jede Unterseite denselben Weg zur Übersicht hat.
+ */
+export function backLink(href = '/admin', label = 'Alle Umfragen') {
+  const host = document.querySelector('#back');
+  if (!host) return;
+  host.replaceWith(el('a', { class: 'btn ghost small back-link', href }, '←', el('span', {}, label)));
+}
+
 export const STATUS_LABEL = { live: 'läuft', closed: 'abgeschlossen' };
 
 export function statusBadge(status) {

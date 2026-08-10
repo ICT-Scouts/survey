@@ -1,5 +1,7 @@
 import express from 'express';
+import QRCode from 'qrcode';
 import { db, now, tx } from './db.js';
+import { joinUrl } from './urls.js';
 import { resolveParticipant, readAdminSession } from './auth.js';
 import { normalizeAnswer, answerToLabel, scoreAnswer, ValidationError, newId } from './validate.js';
 import { aggregateRun } from './aggregate.js';
@@ -202,6 +204,25 @@ router.get('/live/:code', (req, res) => {
     return res.status(403).json({ error: 'results_hidden' });
   }
   res.json(aggregateRun(run, { forAdmin: isAdmin }));
+});
+
+/** QR-Code zum Beitrittslink – öffentlich, damit die Beamer-Ansicht ihn zeigen kann. */
+router.get('/qr/:code', async (req, res, next) => {
+  const run = runByCode(req.params.code);
+  if (!run) return res.status(404).json({ error: 'run_not_found' });
+  try {
+    const svg = await QRCode.toString(joinUrl(req, run.code), {
+      type: 'svg',
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#1b1a27', light: '#0000' },
+    });
+    res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(svg);
+  } catch (err) {
+    next(err);
+  }
 });
 
 /** Lets the landing page tell "unknown code" from "closed" before redirecting. */

@@ -1,8 +1,9 @@
 import { $, el, clear, api, toast, download, copyText, formatDateTime } from './common.js';
 import { confirmDialog } from './ui.js';
-import { adminHeader, statusBadge } from './admin-common.js';
+import { adminHeader, statusBadge, backLink } from './admin-common.js';
 
 adminHeader('Umfragen');
+backLink();
 
 const surveyId = location.pathname.split('/')[3];
 const formView = $('#form-view');

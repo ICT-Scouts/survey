@@ -151,6 +151,8 @@ a { color: var(--lavender-deep); }
   flex-wrap: wrap;
   margin-bottom: 24px;
 }
+
+.back-link { margin-bottom: 12px; gap: 8px; }
 .page-head h1 { margin-bottom: 0; }
 .page-head .sub { color: var(--grey); margin: 0; }
 
@@ -203,7 +205,11 @@ a.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 .btn.ghost:hover { background: var(--grey-soft); }
 .btn.danger { background: transparent; color: var(--red); border-color: var(--red); }
 .btn.danger:hover { background: var(--red); color: var(--white); }
-.btn.small { padding: 7px 16px; font-size: 0.9rem; border-width: 1.5px; }
+.btn.small { min-height: var(--pill-h); padding: 0 16px; font-size: 0.85rem; border-width: 1.5px; }
+
+/* Zwei Modus-Knöpfe als Segment: gleiche Breite, gleiche Höhe. */
+.segmented { display: flex; gap: 8px; width: 100%; }
+.segmented .btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
 .btn.big { padding: 16px 34px; font-size: 1.1rem; }
 .btn.block { width: 100%; }
 
@@ -248,14 +254,20 @@ textarea:focus-visible,
 
 /* ------------------------------------------------------------------- badges */
 
+/* --pill-h hält Badges und kleine Buttons nebeneinander auf gleicher Höhe. */
+:root { --pill-h: 34px; }
+
 .badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 4px 12px;
+  min-height: var(--pill-h);
+  padding: 0 14px;
+  border: 1.5px solid transparent;
   border-radius: var(--radius-pill);
   background: var(--grey-soft);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   font-weight: 700;
   color: var(--ink-soft);
 }
@@ -277,11 +289,21 @@ textarea:focus-visible,
 
 /* --------------------------------------------------------------- join code */
 
+/* Skaliert am Container, nicht am Viewport – sonst läuft der Code in der
+   schmalen Admin-Spalte über den Kartenrand. Nicht auf .qr-box legen: die
+   ist inline-flex und würde ohne inhaltsabhängige Breite kollabieren. */
+.card {
+  container-type: inline-size;
+}
+
 .joincode {
-  font-size: clamp(2.4rem, 7vw, 4.5rem);
+  font-size: clamp(1.5rem, 18cqw, 3.4rem);
   font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .qr-box {
@@ -411,6 +433,24 @@ textarea:focus-visible,
   border-radius: var(--radius-pill);
   animation: pop 0.35s ease;
 }
+
+/* Auf hellem Grund abgedunkelt, auf der Bühne aufgehellt – sonst fällt ein
+   Wort in die Hintergrundfarbe und verschwindet. */
+.wordcloud .wc-0 { color: #9747f9; }
+.wordcloud .wc-1 { color: #1b1a27; }
+.wordcloud .wc-2 { color: #1f9d4d; }
+.wordcloud .wc-3 { color: #2966cc; }
+.wordcloud .wc-4 { color: #d0363a; }
+.wordcloud .wc-5 { color: #a86a12; }
+.wordcloud .wc-6 { color: #147d92; }
+
+body.stage .wordcloud .wc-0 { color: #c8c8ff; }
+body.stage .wordcloud .wc-1 { color: #ffffff; }
+body.stage .wordcloud .wc-2 { color: #63da84; }
+body.stage .wordcloud .wc-3 { color: #8fbcff; }
+body.stage .wordcloud .wc-4 { color: #ff9092; }
+body.stage .wordcloud .wc-5 { color: #ffbd5d; }
+body.stage .wordcloud .wc-6 { color: #6fe0f5; }
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 .answer-list { display: grid; gap: 10px; max-height: 60vh; overflow: auto; }
@@ -471,6 +511,97 @@ body.stage .chip.soft { background: rgba(255, 255, 255, 0.14); color: var(--whit
 body.stage .site-header { border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
 body.stage table.data th, body.stage table.data td { border-color: rgba(255, 255, 255, 0.14); }
 
+/* ------------------------------------------------------- Beamer-Ansicht */
+
+body.beamer { overflow: hidden; }
+
+.beamer-shell {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(12px, 2vh, 28px);
+  padding: clamp(14px, 2.4vh, 30px) clamp(20px, 3vw, 56px);
+}
+
+.beamer-top { display: flex; align-items: center; gap: 18px; }
+.beamer-logo { height: clamp(28px, 3.4vh, 46px); width: auto; }
+.beamer-survey { font-size: clamp(0.9rem, 1.4vw, 1.3rem); color: rgba(255, 255, 255, 0.55); font-weight: 600; }
+
+/* Bedienelemente treten zurück, bis die Maus in die Nähe kommt. */
+.beamer-tools { display: flex; gap: 8px; align-items: center; opacity: 0.25; transition: opacity 0.2s ease; }
+.beamer-tools:hover, .beamer-tools:focus-within { opacity: 1; }
+.beamer-tools .btn.ghost { color: var(--white); border-color: rgba(255, 255, 255, 0.35); }
+.beamer-tools .btn.ghost:hover { background: rgba(255, 255, 255, 0.15); }
+
+.beamer-main {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.beamer-scroll { overflow-y: auto; height: 100%; display: grid; gap: clamp(24px, 5vh, 56px); padding-right: 8px; }
+.beamer-closed { text-align: center; color: var(--lavender); font-weight: 700; margin: 18px 0 0; }
+
+.stage-block { display: flex; flex-direction: column; gap: clamp(10px, 2vh, 26px); min-height: 0; }
+.stage-question {
+  font-size: clamp(1.6rem, 3.6vw, 4rem);
+  line-height: 1.1;
+  margin: 0;
+  text-wrap: balance;
+}
+.stage-help { color: rgba(255, 255, 255, 0.55); font-size: clamp(0.95rem, 1.5vw, 1.5rem); margin: 0; }
+.stage-body { min-height: 0; overflow: auto; }
+.stage-locked { font-size: clamp(1.1rem, 2vw, 2rem); padding: clamp(18px, 4vh, 48px); }
+
+/* Ergebnisse gross genug für die letzte Reihe im Raum. */
+.beamer .bar-list { gap: clamp(8px, 1.6vh, 18px); }
+.beamer .bar-track { height: clamp(30px, 6.4vh, 76px); }
+.beamer .bar-label { font-size: clamp(1rem, 1.9vw, 2.1rem); }
+.beamer .bar-row .bar-value { font-size: clamp(1rem, 1.9vw, 2.1rem); min-width: 5em; }
+.beamer .bar-row .bar-value .muted { font-size: 0.7em; }
+.beamer .answer-list { max-height: none; gap: clamp(8px, 1.4vh, 16px); }
+.beamer .answer-card { font-size: clamp(1rem, 1.6vw, 1.8rem); padding: clamp(12px, 2vh, 22px) clamp(16px, 2vw, 28px); }
+.beamer .badge.lavender { font-size: clamp(0.9rem, 1.4vw, 1.4rem); min-height: auto; padding: 6px 18px; }
+.beamer .wordcloud { gap: clamp(10px, 2vh, 26px) clamp(18px, 3vw, 44px); }
+.beamer .leaderboard .lb-row { font-size: clamp(1rem, 1.8vw, 1.9rem); padding: clamp(8px, 1.4vh, 16px) clamp(16px, 2vw, 28px); }
+
+/* Lobby: QR-Code beherrscht das Bild, bis die erste Antwort da ist. */
+body.is-lobby .beamer-foot { display: none; }
+.lobby { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.6vh, 20px); height: 100%; }
+.lobby-kicker { font-size: clamp(1.1rem, 2.4vw, 2.4rem); font-weight: 700; color: var(--lavender); margin: 0; }
+.lobby-qr { width: min(46vh, 42vw); padding: clamp(10px, 1.6vh, 20px); }
+.lobby-code { display: flex; flex-direction: column; align-items: center; }
+.lobby-code-label {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: clamp(0.8rem, 1.2vw, 1.2rem);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+.joincode.hero { font-size: clamp(2.4rem, 8vw, 7rem); letter-spacing: 0.1em; }
+.lobby-url { color: rgba(255, 255, 255, 0.55); font-size: clamp(0.85rem, 1.5vw, 1.5rem); margin: 0; }
+.lobby-count { color: var(--green); font-weight: 700; font-size: clamp(1rem, 1.8vw, 1.8rem); margin: 0; }
+
+/* Fusszeile: Beitreten bleibt möglich, ohne die Frage zu stören. */
+.beamer-foot {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: clamp(8px, 1.4vh, 16px);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: clamp(0.8rem, 1.2vw, 1.15rem);
+}
+.beamer-foot:empty { display: none; }
+.foot-join { display: flex; align-items: center; gap: 14px; }
+.foot-qr { background: var(--white); border-radius: 10px; padding: 4px; width: clamp(46px, 7vh, 74px); display: flex; }
+.foot-qr svg { width: 100%; height: auto; display: block; }
+.foot-label { font-size: 0.85em; }
+.foot-code { font-size: clamp(1.1rem, 2vw, 2rem); font-weight: 700; letter-spacing: 0.06em; color: var(--white); line-height: 1.1; }
+.foot-progress, .foot-count { white-space: nowrap; }
+
 @media (max-width: 640px) {
   .site-header { padding: 10px 16px; gap: 12px; }
   .site-header .brand img { height: 34px; }
@@ -481,7 +612,7 @@ body.stage table.data th, body.stage table.data td { border-color: rgba(255, 255
 }
 
 @media print {
-  .site-header, .no-print { display: none !important; }
+  .site-header, .no-print, .back-link { display: none !important; }
   body { background: var(--white); }
   .card { box-shadow: none; break-inside: avoid; }
 }

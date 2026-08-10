@@ -12,6 +12,7 @@
   <body>
     <div id="header"></div>
     <main class="wrap wide">
+      <div id="back"></div>
       <div class="page-head">
         <div>
           <h1 id="title">Durchlauf</h1>
@@ -37,8 +38,11 @@
           </div>
 
           <div class="card stack">
-            <h3 style="margin: 0">Steuerung</h3>
-            <div id="mode-row" class="row"></div>
+            <div class="row between">
+              <h3 style="margin: 0">Steuerung</h3>
+              <span id="run-status" class="badge"></span>
+            </div>
+            <div id="mode-row" class="segmented"></div>
             <div id="current" class="notice info"></div>
             <div class="row">
               <button id="prev" class="btn ghost">← Zurück</button>

@@ -1,9 +1,10 @@
 import { $, el, clear, api, toast, copyText, connectRun } from './common.js';
 import { confirmDialog } from './ui.js';
-import { adminHeader, statusBadge } from './admin-common.js';
+import { adminHeader, statusBadge, backLink } from './admin-common.js';
 import { renderQuestionResult, renderLeaderboard, renderStats } from './results.js';
 
 adminHeader('Umfragen');
+backLink();
 
 const runId = location.pathname.split('/')[3];
 let state = null;
@@ -38,9 +39,12 @@ function renderControls() {
   $('#reveal').disabled = run.status === 'closed';
   $('#close').textContent = run.status === 'closed' ? 'Wieder öffnen' : 'Abschliessen';
 
+  const badge = statusBadge(run.status);
+  clear($('#run-status')).replaceWith(badge);
+  badge.id = 'run-status';
+
   const modeRow = clear($('#mode-row'));
   modeRow.append(
-    statusBadge(run.status),
     el(
       'button',
       {
