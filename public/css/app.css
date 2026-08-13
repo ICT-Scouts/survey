@@ -568,11 +568,78 @@ body.beamer { overflow: hidden; }
 .beamer .wordcloud { gap: clamp(10px, 2vh, 26px) clamp(18px, 3vw, 44px); }
 .beamer .leaderboard .lb-row { font-size: clamp(1rem, 1.8vw, 1.9rem); padding: clamp(8px, 1.4vh, 16px) clamp(16px, 2vw, 28px); }
 
-/* Lobby: QR-Code beherrscht das Bild, bis die erste Antwort da ist. */
-body.is-lobby .beamer-foot { display: none; }
-.lobby { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 1.6vh, 20px); height: 100%; }
-.lobby-kicker { font-size: clamp(1.1rem, 2.4vw, 2.4rem); font-weight: 700; color: var(--lavender); margin: 0; }
-.lobby-qr { width: min(46vh, 42vw); padding: clamp(10px, 1.6vh, 20px); }
+/* QR-Ansicht: Code links gross, rechts der Fortschritt je Frage. */
+body.is-join .beamer-foot { display: none; }
+
+.join-stage {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+}
+.join-stage.waiting { grid-template-columns: 1fr; justify-items: center; }
+
+.join-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.6vh, 20px);
+  min-width: 0;
+}
+
+.lobby-kicker { font-size: clamp(1.1rem, 2.2vw, 2.2rem); font-weight: 700; color: var(--lavender); margin: 0; }
+.lobby-qr { width: min(42vh, 34vw); padding: clamp(10px, 1.6vh, 20px); }
+.join-stage.waiting .lobby-qr { width: min(46vh, 42vw); }
+
+/* Fortschrittstafel neben dem QR-Code. */
+.progress-panel { min-width: 0; display: flex; flex-direction: column; gap: clamp(10px, 1.8vh, 22px); max-height: 100%; }
+.progress-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.progress-head h2 { margin: 0; font-size: clamp(1.3rem, 2.6vw, 2.6rem); }
+.progress-people { color: var(--green); font-weight: 700; font-size: clamp(0.9rem, 1.5vw, 1.5rem); }
+/* minmax(0, 1fr) statt der Vorgabe auto: sonst wächst eine Zeile mit langem
+   Fragetext über die Spalte hinaus und schiebt den Zähler aus dem Bild. */
+.progress-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(8px, 1.5vh, 18px);
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 6px;
+}
+
+.progress-item { display: grid; gap: 6px; min-width: 0; }
+/* min-width: 0 – ein Flex-Container in einem Grid wächst sonst mit seinem
+   längsten Kind und schiebt den Zähler aus dem Bild. */
+.progress-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  font-size: clamp(0.85rem, 1.4vw, 1.4rem);
+}
+.progress-index { flex: 0 0 auto; color: rgba(255, 255, 255, 0.45); min-width: 1.6em; }
+.progress-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.progress-count { flex: 0 0 auto; color: rgba(255, 255, 255, 0.6); font-weight: 700; white-space: nowrap; }
+.progress-item.complete .progress-count { color: var(--green); }
+
+.progress-panel .progress-track { height: clamp(12px, 2.2vh, 26px); background: rgba(255, 255, 255, 0.13); }
+.progress-panel .progress-bar { background: var(--lavender); }
+.progress-item.complete .progress-bar { background: var(--green); }
+
+.progress-foot { margin: 0; color: rgba(255, 255, 255, 0.55); font-size: clamp(0.85rem, 1.3vw, 1.25rem); }
+
+@media (max-width: 900px) {
+  .join-stage { grid-template-columns: 1fr; align-content: center; }
+  .lobby-qr { width: min(34vh, 60vw); }
+}
 .lobby-code { display: flex; flex-direction: column; align-items: center; }
 .lobby-code-label {
   color: rgba(255, 255, 255, 0.5);

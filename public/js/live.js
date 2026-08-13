@@ -1,4 +1,6 @@
-/* Beamer-Ansicht: eine Frage gross im Bild, davor der QR-Code zum Beitreten. */
+/* Beamer-Ansicht.
+   Selbstlauf: QR-Code gross, daneben der Fortschritt je Frage.
+   Präsentation: die aktuelle Frage gross, QR nur bis zur ersten Antwort. */
 
 import { $, el, clear, api, connectRun } from './common.js';
 import { renderQuestionResult, renderLeaderboard } from './results.js';
@@ -13,54 +15,117 @@ const allBtn = $('#toggle-all');
 
 let state = null;
 let showAll = false;
-let forceQr = null; // null = automatisch, true/false = vom Publikum erzwungen
+let override = null; // null = automatisch, sonst 'join' | 'results'
 let qrMarkup = null;
 
 const joinUrl = () => `${location.origin}/j/${code}`;
 
-/** Vor der ersten Antwort gehört der QR-Code auf die Leinwand. */
-function lobbyActive() {
-  if (forceQr !== null) return forceQr;
-  return state.run.status !== 'closed' && state.stats.responses === 0;
+/**
+ * Im Selbstlauf sitzt jede Person auf einer anderen Frage – eine einzelne
+ * Frage auf der Leinwand sagt dort nichts aus. Deshalb bleibt dort der
+ * QR-Code stehen, bis jemand bewusst umschaltet.
+ */
+function autoView() {
+  if (state.run.status === 'closed') return 'results';
+  if (state.run.mode === 'self') return 'join';
+  return state.stats.responses === 0 ? 'join' : 'results';
 }
 
+const currentView = () => override ?? autoView();
+
 async function loadQr() {
-  if (qrMarkup) return qrMarkup;
+  if (qrMarkup !== null) return qrMarkup;
   const res = await fetch(`/api/qr/${encodeURIComponent(code)}`);
   qrMarkup = res.ok ? await res.text() : '';
   return qrMarkup;
 }
 
+function mountQr(selector) {
+  loadQr().then((svg) => {
+    const host = $(selector);
+    if (host && svg) host.innerHTML = svg;
+  });
+}
+
 /* ------------------------------------------------------------------ Ansichten */
 
-function renderLobby() {
-  const joined = state.stats.participants;
+function joinPanel() {
+  return el(
+    'div',
+    { class: 'join-panel' },
+    el('p', { class: 'lobby-kicker' }, 'Jetzt mitmachen'),
+    el('div', { class: 'qr-box lobby-qr', id: 'lobby-qr' }),
+    el(
+      'div',
+      { class: 'lobby-code' },
+      el('span', { class: 'lobby-code-label' }, 'Code'),
+      el('span', { class: 'joincode hero' }, state.run.code)
+    ),
+    el('p', { class: 'lobby-url mono' }, joinUrl().replace(/^https?:\/\//, ''))
+  );
+}
+
+/** Ein Balken je Frage: wie viele der Anwesenden sie schon beantwortet haben. */
+function progressPanel() {
+  const total = state.stats.participants;
+  const done = state.questions.filter((q) => q.responseCount >= total).length;
+
+  return el(
+    'div',
+    { class: 'progress-panel' },
+    el(
+      'div',
+      { class: 'progress-head' },
+      el('h2', {}, 'Fortschritt'),
+      el('span', { class: 'progress-people' }, `${total} ${total === 1 ? 'Gerät' : 'Geräte'} dabei`)
+    ),
+    el(
+      'div',
+      { class: 'progress-list' },
+      state.questions.map((question) => {
+        const share = total ? Math.round((question.responseCount / total) * 100) : 0;
+        const complete = total > 0 && question.responseCount >= total;
+        return el(
+          'div',
+          { class: `progress-item${complete ? ' complete' : ''}` },
+          el(
+            'div',
+            { class: 'progress-label' },
+            el('span', { class: 'progress-index mono' }, `${question.index + 1}`),
+            el('span', { class: 'progress-title' }, question.title),
+            el('span', { class: 'progress-count mono' }, `${question.responseCount}/${total}`)
+          ),
+          el(
+            'div',
+            { class: 'progress-track' },
+            el('div', { class: 'progress-bar', style: { width: `${share}%` } })
+          )
+        );
+      })
+    ),
+    el(
+      'p',
+      { class: 'progress-foot' },
+      done === state.questions.length && total > 0
+        ? 'Alle Fragen von allen beantwortet 🎉'
+        : `${done} von ${state.questions.length} Fragen vollständig`
+    )
+  );
+}
+
+function renderJoin() {
+  const waiting = state.stats.participants === 0;
   view.append(
     el(
       'div',
-      { class: 'lobby' },
-      el('p', { class: 'lobby-kicker' }, 'Jetzt mitmachen'),
-      el('div', { class: 'qr-box lobby-qr', id: 'lobby-qr' }),
-      el(
-        'div',
-        { class: 'lobby-code' },
-        el('span', { class: 'lobby-code-label' }, 'Code'),
-        el('span', { class: 'joincode hero' }, state.run.code)
-      ),
-      el('p', { class: 'lobby-url mono' }, joinUrl().replace(/^https?:\/\//, '')),
-      el(
-        'p',
-        { class: 'lobby-count' },
-        joined === 0
-          ? 'Warten auf die Ersten …'
-          : `${joined} ${joined === 1 ? 'ist' : 'sind'} schon dabei`
-      )
+      { class: `join-stage${waiting ? ' waiting' : ''}` },
+      joinPanel(),
+      waiting
+        ? el('p', { class: 'lobby-count' }, 'Warten auf die Ersten …')
+        : progressPanel()
     )
   );
-  loadQr().then((svg) => {
-    const host = $('#lobby-qr');
-    if (host && svg) host.innerHTML = svg;
-  });
+  mountQr('#lobby-qr');
 }
 
 function renderFocus() {
@@ -74,9 +139,7 @@ function renderFocus() {
 
 function renderAll() {
   const list = el('div', { class: 'beamer-scroll' });
-  for (const question of state.questions) {
-    list.append(renderQuestionResult(question, { stage: true }));
-  }
+  for (const question of state.questions) list.append(renderQuestionResult(question, { stage: true }));
   const board = renderLeaderboard(state.leaderboard);
   if (board) list.append(board);
   view.append(list);
@@ -84,7 +147,7 @@ function renderAll() {
 
 function renderFoot() {
   clear(foot);
-  if (lobbyActive()) return;
+  if (currentView() === 'join') return;
 
   const question = state.questions.find((q) => q.index === state.run.currentIndex);
   foot.append(
@@ -92,12 +155,7 @@ function renderFoot() {
       'div',
       { class: 'foot-join' },
       el('div', { class: 'foot-qr', id: 'foot-qr' }),
-      el(
-        'div',
-        {},
-        el('div', { class: 'foot-label' }, 'Mitmachen'),
-        el('div', { class: 'foot-code mono' }, state.run.code)
-      )
+      el('div', {}, el('div', { class: 'foot-label' }, 'Mitmachen'), el('div', { class: 'foot-code mono' }, state.run.code))
     ),
     el('div', { class: 'spacer' }),
     !showAll && question
@@ -106,27 +164,32 @@ function renderFoot() {
     el(
       'div',
       { class: 'foot-count mono' },
-      `${state.stats.participants} dabei · ${question ? question.responseCount : state.stats.responses} Antworten`
+      `${state.stats.participants} dabei · ${question && !showAll ? question.responseCount : state.stats.responses} Antworten`
     )
   );
-  loadQr().then((svg) => {
-    const host = $('#foot-qr');
-    if (host && svg) host.innerHTML = svg;
-  });
+  mountQr('#foot-qr');
 }
 
 /**
  * Kennzeichnet, was gerade auf der Leinwand steht. Ohne diesen Vergleich
- * würde jede eingehende Antwort das DOM neu aufbauen – die Wortwolke und die
- * Freitextkarten würden dann bei jedem Update neu einfliegen und flackern.
+ * würde jede eingehende Antwort das DOM neu aufbauen – Wortwolke und
+ * Freitextkarten würden bei jedem Update neu einfliegen und flackern.
  */
 function viewSignature() {
   if (!state) return '';
-  if (lobbyActive()) return `lobby|${state.run.code}|${state.stats.participants}`;
+  const mode = currentView();
+  if (mode === 'join') {
+    return JSON.stringify([
+      'join',
+      state.run.code,
+      state.stats.participants,
+      state.questions.map((q) => q.responseCount),
+    ]);
+  }
   const shown = showAll
     ? state.questions
     : state.questions.find((q) => q.index === state.run.currentIndex) ?? state.questions[0];
-  return JSON.stringify([showAll, state.run.status, state.run.currentIndex, shown]);
+  return JSON.stringify([mode, showAll, state.run.status, state.run.currentIndex, shown]);
 }
 
 let lastSignature = null;
@@ -134,28 +197,24 @@ let lastSignature = null;
 function render() {
   if (!state) return;
 
-  const signature = viewSignature();
-  if (signature === lastSignature) {
-    // Nur Zähler und Fortschritt haben sich bewegt.
-    renderFoot();
-    return;
-  }
-  lastSignature = signature;
-
-  clear(view);
-
+  const mode = currentView();
   titleEl.textContent = state.definition.title || '';
-  qrBtn.textContent = lobbyActive() ? 'Ergebnisse' : 'QR zeigen';
+  qrBtn.textContent = mode === 'join' ? 'Ergebnisse' : 'QR zeigen';
+  allBtn.classList.toggle('hidden', mode === 'join');
   allBtn.textContent = showAll ? 'Nur aktuelle' : 'Alle Fragen';
-  allBtn.classList.toggle('hidden', lobbyActive());
-  document.body.classList.toggle('is-lobby', lobbyActive());
+  document.body.classList.toggle('is-join', mode === 'join');
 
-  if (lobbyActive()) renderLobby();
-  else if (showAll) renderAll();
-  else renderFocus();
+  const signature = viewSignature();
+  if (signature !== lastSignature) {
+    lastSignature = signature;
+    clear(view);
+    if (mode === 'join') renderJoin();
+    else if (showAll) renderAll();
+    else renderFocus();
 
-  if (state.run.status === 'closed' && !lobbyActive()) {
-    view.append(el('p', { class: 'beamer-closed' }, 'Umfrage abgeschlossen — danke fürs Mitmachen!'));
+    if (state.run.status === 'closed' && mode !== 'join') {
+      view.append(el('p', { class: 'beamer-closed' }, 'Umfrage abgeschlossen — danke fürs Mitmachen!'));
+    }
   }
 
   renderFoot();
@@ -164,7 +223,7 @@ function render() {
 /* -------------------------------------------------------------------- Events */
 
 qrBtn.addEventListener('click', () => {
-  forceQr = !lobbyActive();
+  override = currentView() === 'join' ? 'results' : 'join';
   render();
 });
 
@@ -180,7 +239,6 @@ $('#fullscreen').addEventListener('click', () => {
 
 connectRun(code, 'live', (message) => {
   state = message;
-  // Ohne manuelle Auswahl wechselt die Lobby von selbst zur ersten Antwort.
   render();
 }, {
   onStatus(status, error) {

@@ -94,6 +94,24 @@ Seite ist öffentlich erreichbar – das Admin-Passwort ist die einzige Hürde.
 
 Der Modus lässt sich während eines Durchlaufs umschalten.
 
+### Beamer-Ansicht
+
+`/live/CODE`, ohne Login erreichbar. Was dort steht, richtet sich nach dem Modus:
+
+- **Selbstlauf** – der QR-Code bleibt gross im Bild, daneben ein Balken je
+  Frage mit «wie viele der Anwesenden haben sie schon beantwortet». Vollständig
+  beantwortete Fragen werden grün. Sinnvoll, weil im Selbstlauf alle an
+  unterschiedlichen Fragen sitzen und eine einzelne Frage nichts aussagen würde.
+- **Präsentation** – bis zur ersten Antwort der QR-Code, danach die aktuelle
+  Frage gross mit ihren Ergebnissen. Code und QR rutschen in die Fusszeile,
+  damit Nachzügler weiterhin einsteigen können.
+
+Oben rechts (erscheint bei Mauskontakt): **QR zeigen / Ergebnisse** schaltet
+manuell um, **Alle Fragen** blättert durch sämtliche Ergebnisse, **Vollbild**
+macht die Leiste weg. Welche Frage im Präsentationsmodus auf der Leinwand
+steht, bestimmen die Nummern-Knöpfe in der Steuerung – auch im Selbstlauf,
+wenn du dort auf Ergebnisse umschaltest.
+
 ### Quiz-Auflösung
 
 Quizantworten bleiben verborgen, bis eines von beidem passiert:
